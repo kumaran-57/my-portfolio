@@ -1,0 +1,75 @@
+---
+slug: "dfu-xai"
+title: "DFU-XAI"
+---
+
+## 1. Project Overview
+
+**DFU-XAI** is an active computer-vision and medical-AI research project focused on **Diabetic Foot Ulcer (DFU) detection, pixel-level wound segmentation, and explainable clinical interpretation**. Rather than presenting an opaque classifier, the initiative pairs spatial localization with visual attribution and outlines a direction for longitudinal wound progression tracking.
+
+## 2. Problem Statement
+
+Diabetic foot ulcers carry severe clinical risks including infection and lower-extremity amputation when delayed or inconsistently evaluated. Automated visual screening faces three technical obstacles:
+- **High Visual Heterogeneity:** Ulcer margins, necrotic tissue, lighting, and skin-tone variations complicate pure bounding-box detection.
+- **Boundary Precision Needs:** Clinical monitoring requires accurate wound area segmentation rather than coarse image-level labels alone.
+- **Clinical Trust Deficit:** Black-box predictions without spatial explanations cannot easily support clinician verification.
+
+## 3. Objectives
+
+1. **Detection and Segmentation:** Study image-based ulcer localization and pixel-level wound masks.
+2. **Active Research Contribution:** Investigate combining Convolutional Neural Network (CNN) local texture extractors with Transformer global context modeling.
+3. **Explainability Objective:** Integrate spatial attribution overlays (such as Grad-CAM / attention visualizations) to highlight pixels driving model decisions.
+4. **Longitudinal Direction (Planned):** Define standardized region alignment and area-change heuristics across follow-up clinical photographs.
+5. **Wound Characteristics (Research):** Investigate measurements, geometric features, and classification tasks where dataset labels support them.
+6. **Uncertainty and Generalization (Research):** Study confidence estimates, domain adaptation, and how different architectures perform across image sources.
+
+## 4. My Contribution
+
+- Formulated the end-to-end research scope separating baseline detection/segmentation experiments from future longitudinal tracking.
+- Designed the preprocessing, backbone comparison strategy (CNN vs. Transformer/hybrid), and XAI visualization plan in Python and TensorFlow.
+- Documented explicit experimental baselines and ablation requirements prior to making benchmark claims.
+
+## 5. Architecture Diagram
+
+Refer to the interactive system pipeline rendered above this case study (`Clinical Wound Imaging → Hybrid CNN + Transformer Encoder → Detection & Segmentation Heads → Explainability & Longitudinal Layer`).
+
+## 6. Technology Stack
+
+- **Deep Learning Framework:** TensorFlow, Python
+- **Architectures Investigated:** CNN backbones, Vision Transformer attention modules, hybrid feature fusion
+- **Computer Vision & XAI:** Image normalization, segmentation masking, Grad-CAM / saliency attribution
+- **Research Workflow:** Reproducible experiment logging and ablation tracking
+
+## 7. Dataset and Preprocessing
+
+- **Input Modality:** Standardized RGB clinical foot ulcer imagery.
+- **Datasets under investigation:** FUSeg, public DFU datasets on Kaggle, and DFU_QUTNet where licensing and permission allow.
+- **Preprocessing Pipeline:** Resolution standardization, illumination/color normalization, mask alignment verification, and strict patient/subject separation across splits to prevent leakage.
+
+## 8. Implementation Details
+
+- **Detection & Segmentation Formulation:** Dual focus on localizing ulcer regions and producing binary/multi-region wound masks.
+- **Hybrid Representation Rationale:** CNN stages capture fine wound-bed texture and capillary boundaries, while Transformer self-attention captures global context across surrounding skin tissue.
+- **Explainability Layer:** Generates post-hoc spatial heatmaps over predicted ulcer regions so clinical reviewers can inspect whether activations align with pathological borders rather than background artifacts.
+
+## 9. Challenges and Solutions
+
+| Challenge | Technical Mitigation |
+| :--- | :--- |
+| **Irregular ulcer borders & lighting variance** | Photometric normalization and multi-scale feature extraction across CNN and attention layers |
+| **Risk of shortcut learning on background bandages/rulers** | Spatial XAI overlays used as an audit mechanism to verify focus stays on wound tissue |
+| **Separating active hypotheses from confirmed results** | Strict research status tagging throughout the DFU-XAI case study and experimental plan |
+
+## 10. Results and Evaluation
+
+- Planned evaluation suite covers **Dice Similarity Coefficient (DSC)**, **Intersection over Union (IoU)**, **Precision / Recall**, **mAP** (for detection), and qualitative **XAI faithfulness checks**.
+
+The completed cross-dataset segmentation study used FUSeg for training, WoundsDB for tuning, and LUTSeg for external evaluation. The mean patient-level Dice scores on LUTSeg were 0.3592 for DINOv3, 0.2800 for DeiT III, and 0.4025 for ResNet-34 U-Net.
+
+The current research prototype uses Python and PyTorch for trained-model segmentation and patch-occlusion explanations. The Next.js and FastAPI application supports photo quality checks, manual reference calibration, and clinician review of visit records.
+
+## 11. Future Improvements
+
+- Complete controlled ablation tables comparing pure CNN, pure Transformer, and hybrid fusion encoders.
+- Implement calibrated uncertainty estimation alongside XAI heatmaps.
+- Validate longitudinal wound-area trajectory estimation across multi-timepoint clinical cohorts.

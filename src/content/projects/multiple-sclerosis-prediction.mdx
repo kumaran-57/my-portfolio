@@ -1,0 +1,59 @@
+---
+slug: "multiple-sclerosis-prediction"
+title: "Multiple Sclerosis Detection"
+---
+
+## 1. Project Overview
+
+**Multiple Sclerosis Detection** applies **Convolutional Neural Networks (CNNs)** and **ResNet** residual architectures with medical image preprocessing to assist in identifying Multiple Sclerosis signatures from neuroimaging scans.
+
+## 2. Problem Statement
+
+Multiple Sclerosis lesions in brain MRI scans vary widely in scale, morphology, and anatomical distribution. Shallow networks struggle to capture subtle multi-scale lesion cues, while deep plain networks suffer from vanishing gradients during optimization.
+
+## 3. Objectives
+
+1. Standardize brain imaging slices through targeted medical preprocessing.
+2. Leverage **ResNet** skip-connection blocks to train deeper convolutional representations reliably.
+3. Evaluate diagnostic classification behavior on clean, leak-free neuroimaging splits.
+
+## 4. My Contribution
+
+- Designed the neuroimaging preprocessing workflow in Python.
+- Implemented and trained CNN and ResNet-based models for Multiple Sclerosis classification.
+- Structured evaluation scripts focusing on clinically meaningful error profiles (false negatives vs. false positives).
+
+## 5. Architecture Diagram
+
+Refer to the interactive architecture diagram rendered above (`Neuroimaging MRI Slices → ResNet Residual Backbone → Diagnostic Classification Head`).
+
+## 6. Technology Stack
+
+- **Language & ML:** Python, TensorFlow / Keras, CNN, ResNet, Flask
+- **Domain:** Medical Image Processing & Neuroimaging Classification
+
+## 7. Dataset and Preprocessing
+
+- **Preprocessing:** Slice normalization, intensity scaling, resizing, and quality verification.
+
+## 8. Implementation Details
+
+- **Residual Backbone:** Identity skip connections allow gradient flow across deep convolutional stages, enabling finer discrimination between normal parenchyma and demyelinating lesion patterns.
+- **Classification Head:** Global spatial pooling followed by dense classification layers with dropout regularization.
+
+## 9. Challenges and Solutions
+
+| Challenge | Technical Mitigation |
+| :--- | :--- |
+| **Inter-scan intensity drift across MRI slices** | Per-volume/slice intensity normalization prior to network ingestion |
+| **Deep network optimization degradation** | Adopted ResNet residual blocks with batch normalization |
+
+## 10. Flask Interface and Evaluation
+
+- A Flask interface provides a way to try the MRI classification workflow.
+- The evaluation considers sensitivity, specificity, precision, and AUC.
+
+## 11. Future Improvements
+
+- Extend from 2D slice classification to 3D volumetric MRI context and lesion segmentation masks.
+- Integrate uncertainty calibration and slice-level explainability overlays.
