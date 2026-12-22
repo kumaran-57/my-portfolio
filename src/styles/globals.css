@@ -235,57 +235,6 @@ h6 {
 
 [data-theme="light"] .atmospheric-art { opacity: 0.28; }
 
-@keyframes portalSpinCW {
-  from {
-    transform: translateZ(42px) rotateX(22deg) rotateZ(0deg);
-  }
-  to {
-    transform: translateZ(42px) rotateX(22deg) rotateZ(360deg);
-  }
-}
-
-@keyframes portalSpinCCW {
-  from {
-    transform: translateZ(68px) rotateY(28deg) rotateX(-18deg) rotateZ(360deg);
-  }
-  to {
-    transform: translateZ(68px) rotateY(28deg) rotateX(-18deg) rotateZ(0deg);
-  }
-}
-
-@keyframes portalCoreSpin {
-  0% {
-    transform: translateZ(96px) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translateZ(106px) rotate(180deg) scale(1.08);
-  }
-  100% {
-    transform: translateZ(96px) rotate(360deg) scale(1);
-  }
-}
-
-@keyframes portalFloat {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(45deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(60deg);
-  }
-}
-
-@keyframes portalShockwave {
-  0% {
-    transform: translateZ(100px) scale(0.45);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateZ(100px) scale(2.6);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -297,22 +246,6 @@ h6 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-.interactive-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--spot-color), transparent 75%);
-  transition: opacity 180ms ease;
-}
-
-@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .interactive-card[data-spotlight]::before {
-    opacity: 1;
   }
 }
 
