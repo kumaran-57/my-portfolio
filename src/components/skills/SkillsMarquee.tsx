@@ -12,9 +12,12 @@ export function SkillsMarquee({ title, reverse, children }: { title: string; rev
     const row = rowRef.current;
     const viewport = viewportRef.current;
     const list = viewport?.querySelector(".skills-marquee-list");
-    if (!row || !viewport || !list || typeof IntersectionObserver !== "function") return;
-    const automatic = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    let visible = false;
+    if (!row || !viewport || !list) return;
+    const automatic = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let visible = typeof IntersectionObserver !== "function";
+    let mouseHover = false;
+    let touching = false;
+    let resumeTimer: number | undefined;
     let disposed = false;
     let frame = 0;
     let lastTime: number | undefined;
@@ -36,7 +39,7 @@ export function SkillsMarquee({ title, reverse, children }: { title: string; rev
 
     function sync() {
       const play = !disposed && automatic.matches && visible && width > viewport!.clientWidth &&
-        !row!.matches(":hover, :has(:focus-visible)");
+        !mouseHover && !touching && resumeTimer === undefined && !row!.matches(":has(:focus-visible)");
       if (play && !frame) frame = requestAnimationFrame(tick);
       if (!play && frame) {
         cancelAnimationFrame(frame);
@@ -54,26 +57,67 @@ export function SkillsMarquee({ title, reverse, children }: { title: string; rev
       queueMicrotask(sync);
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
+    function hover(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      mouseHover = event.type === "pointerenter";
+      sync();
+    }
+
+    function touchStart() {
+      touching = true;
+      window.clearTimeout(resumeTimer);
+      resumeTimer = undefined;
+      sync();
+    }
+
+    function resumeAfterTouchScroll() {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        resumeTimer = undefined;
+        sync();
+      }, 650);
+      sync();
+    }
+
+    function touchEnd(event: TouchEvent) {
+      touching = event.touches.length > 0;
+      if (!touching) resumeAfterTouchScroll();
+    }
+
+    function manualScroll() {
+      // Native swipe momentum may continue after the finger is released.
+      if (!touching && resumeTimer !== undefined) resumeAfterTouchScroll();
+    }
+
+    const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? false;
       sync();
-    });
-    observer.observe(viewport);
+    }) : undefined;
+    observer?.observe(viewport);
     measure();
     window.addEventListener("resize", measure);
     automatic.addEventListener("change", measure);
-    row.addEventListener("pointerenter", sync);
-    row.addEventListener("pointerleave", sync);
+    row.addEventListener("pointerenter", hover);
+    row.addEventListener("pointerleave", hover);
+    row.addEventListener("touchstart", touchStart, { passive: true });
+    row.addEventListener("touchend", touchEnd, { passive: true });
+    row.addEventListener("touchcancel", touchEnd, { passive: true });
+    viewport.addEventListener("scroll", manualScroll, { passive: true });
     row.addEventListener("focusin", sync);
     row.addEventListener("focusout", afterFocus);
     return () => {
       disposed = true;
       sync();
-      observer.disconnect();
+      observer?.disconnect();
+      window.clearTimeout(resumeTimer);
       window.removeEventListener("resize", measure);
       automatic.removeEventListener("change", measure);
-      row.removeEventListener("pointerenter", sync);
-      row.removeEventListener("pointerleave", sync);
+      row.removeEventListener("pointerenter", hover);
+      row.removeEventListener("pointerleave", hover);
+      row.removeEventListener("touchstart", touchStart);
+      row.removeEventListener("touchend", touchEnd);
+      row.removeEventListener("touchcancel", touchEnd);
+      viewport.removeEventListener("scroll", manualScroll);
       row.removeEventListener("focusin", sync);
       row.removeEventListener("focusout", afterFocus);
     };

@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
 import ExpertisePage from "@/app/expertise/page";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
+import { SkillsMarquee } from "@/components/skills/SkillsMarquee";
 import { SkillBadges } from "@/components/skills/SkillBadges";
 import { PROJECTS } from "@/data/projects";
 import { ACADEMIC_FOCUS, EDUCATION, INTERNSHIPS, JOURNEY_ITEMS } from "@/data/journey";
@@ -52,4 +53,49 @@ it("expands a chapter directly within the homepage journey timeline", () => {
   fireEvent.click(entry.querySelector("summary")!);
   expect(entry).toHaveAttribute("open");
   expect(within(entry).getByRole("link", { name: "Read the full chapter" })).toHaveAttribute("href", "/journey#chapter-exploration");
+});
+
+it.each([false, true])("animates touch-device skills rows and resumes after swiping (reverse: %s)", (reverse) => {
+  vi.useFakeTimers();
+  vi.stubGlobal("IntersectionObserver", undefined);
+  const media = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    matches: query === "(prefers-reduced-motion: no-preference)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  } as unknown as MediaQueryList));
+  const size = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
+  const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1200, 160));
+  const { unmount } = render(
+    <SkillsMarquee title="Mobile skills" reverse={reverse}>
+      <div className="skills-marquee-list">Python, React, PyTorch</div>
+    </SkillsMarquee>,
+  );
+  const viewport = screen.getByRole("region", { name: "Mobile skills" });
+  try {
+    viewport.scrollLeft = 100;
+    act(() => vi.advanceTimersByTime(250));
+    expect(reverse ? viewport.scrollLeft < 100 : viewport.scrollLeft > 100).toBe(true);
+
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 100 }] });
+    const beforeSwipe = viewport.scrollLeft;
+    act(() => vi.advanceTimersByTime(300));
+    expect(viewport.scrollLeft).toBe(beforeSwipe);
+
+    viewport.scrollLeft = 200;
+    fireEvent.touchEnd(viewport, { touches: [] });
+    act(() => vi.advanceTimersByTime(400));
+    fireEvent.scroll(viewport);
+    act(() => vi.advanceTimersByTime(400));
+    expect(viewport.scrollLeft).toBe(200);
+
+    act(() => vi.advanceTimersByTime(380));
+    expect(reverse ? viewport.scrollLeft < 200 : viewport.scrollLeft > 200).toBe(true);
+  } finally {
+    unmount();
+    media.mockRestore();
+    rect.mockRestore();
+    size.mockRestore();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
 });
