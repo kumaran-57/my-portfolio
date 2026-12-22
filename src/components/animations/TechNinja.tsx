@@ -1,5 +1,6 @@
 "use client";
 
+import { appPathname, publicPath } from "@/lib/site-path";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
@@ -63,7 +64,7 @@ function intersects(from: Point, to: Point, rect: DOMRect) {
 
 export function TechNinja({ onExit }: { onExit: () => void }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = appPathname(usePathname());
   const [targets, setTargets] = useState<Target[]>(() => [launch(0)]);
   const [score, setScore] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -126,7 +127,7 @@ export function TechNinja({ onExit }: { onExit: () => void }) {
       onExit();
       signalGlitch("page");
       if (pathname === "/") {
-        window.history.replaceState(window.history.state, "", "/");
+        window.history.replaceState(window.history.state, "", publicPath("/"));
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         router.push("/");

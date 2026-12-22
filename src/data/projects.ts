@@ -1,8 +1,9 @@
+import { publicPath } from "@/lib/site-path";
 import type { ProjectMeta, ProjectVisual } from "@/types/portfolio";
 import { DOCUMENT_PROJECTS } from "./document-projects";
 
 export const DFU_STUDY_WORKFLOW: ProjectVisual = {
-  src: "/images/dfu-xai-study-workflow.png",
+  src: publicPath("/images/dfu-xai-study-workflow.png"),
   alt: "The DFU-XAI segmentation study and early clinician review workflow shown side by side",
   width: 2342,
   height: 1432,
@@ -20,7 +21,7 @@ export const PROJECTS: ProjectMeta[] = [
     track: "me-research",
     featuredPriority: 1,
     implementationStatus: "in-progress",
-    image: "/images/project-dfu-xai.jpg",
+    image: publicPath("/images/project-dfu-xai.jpg"),
     imageAlt:
       "Conceptual DFU-XAI visualization pairing spatial attribution heatmap with binary ulcer segmentation mask",
     visual: DFU_STUDY_WORKFLOW,
@@ -70,7 +71,7 @@ export const PROJECTS: ProjectMeta[] = [
     category: "medical-cv",
     track: "me-research",
     featuredPriority: 2,
-    image: "/images/project-lung-gan.jpg",
+    image: publicPath("/images/project-lung-gan.jpg"),
     imageAlt:
       "Conceptual dark thoracic radiograph neural network visualization",
     stack: [
@@ -117,7 +118,7 @@ export const PROJECTS: ProjectMeta[] = [
     category: "medical-cv",
     track: "btech",
     featuredPriority: 3,
-    image: "/images/project-ms-resnet.jpg",
+    image: publicPath("/images/project-ms-resnet.jpg"),
     imageAlt:
       "Conceptual brain MRI axial slice highlighting neural pathways",
     stack: ["Python", "TensorFlow / Keras", "CNN", "ResNet", "Flask", "Medical Image Processing"],
@@ -152,7 +153,7 @@ export const PROJECTS: ProjectMeta[] = [
     track: "software",
     featuredPriority: 10,
     implementationStatus: "concept",
-    image: "/images/project-doctoyou.jpg",
+    image: publicPath("/images/project-doctoyou.jpg"),
     imageAlt:
       "Conceptual dark obsidian healthcare telemetry interface with ECG waveform",
     stack: ["Next.js", "FastAPI", "Supabase", "PostgreSQL", "Twilio"],
@@ -192,7 +193,7 @@ export const PROJECTS: ProjectMeta[] = [
     category: "iot-systems",
     track: "independent",
     implementationStatus: "implemented",
-    image: "/images/project-iot.jpg",
+    image: publicPath("/images/project-iot.jpg"),
     imageAlt: "Conceptual obsidian IoT particulate sensor hardware board",
     stack: ["IoT Sensors", "Embedded C / Python", "Telemetry", "Hardware Integration"],
     role: "Embedded & Systems Builder",
@@ -207,7 +208,7 @@ export const PROJECTS: ProjectMeta[] = [
     category: "iot-systems",
     track: "independent",
     featuredPriority: 9,
-    image: "/images/project-iot.jpg",
+    image: publicPath("/images/project-iot.jpg"),
     imageAlt: "Conceptual IoT environmental safety monitoring module",
     stack: ["ESP32", "MQ2 Sensor", "Blynk", "IoT"],
   },
@@ -220,7 +221,7 @@ export const PROJECTS: ProjectMeta[] = [
     category: "android",
     track: "diploma",
     featuredPriority: 7,
-    image: "/images/project-ai-voice-assistant.webp",
+    image: publicPath("/images/project-ai-voice-assistant.webp"),
     imageAlt: "Concept illustration of an Android voice assistant with a microphone waveform",
     stack: ["Java", "Android Studio", "Google Speech-to-Text", "Google Text-to-Speech", "Android APIs"],
   },
@@ -232,7 +233,7 @@ export const PROJECTS: ProjectMeta[] = [
       "An Android alarm that asks users to solve randomly generated math problems or puzzles before dismissing it.",
     category: "android",
     track: "diploma",
-    image: "/images/project-smart-alarm.webp",
+    image: publicPath("/images/project-smart-alarm.webp"),
     imageAlt: "Concept illustration of a smartphone alarm and arithmetic puzzle challenge",
     stack: ["Java", "Android Studio", "Android SDK"],
   },

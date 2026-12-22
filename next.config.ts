@@ -27,21 +27,25 @@ const securityHeaders = [
   },
 ];
 
+const pagesBuild = process.env.GITHUB_PAGES === "true";
+const basePath = pagesBuild ? process.env.NEXT_PUBLIC_BASE_PATH || "" : "";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["three"],
+  basePath,
+  pageExtensions: pagesBuild ? ["tsx", "ts", "jsx", "js"] : ["server.ts", "tsx", "ts", "jsx", "js"],
+  ...(pagesBuild && { output: "export", trailingSlash: true }),
   images: {
     formats: ["image/avif", "image/webp"],
+    unoptimized: pagesBuild,
   },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  ...(!pagesBuild && {
+    async headers() {
+      return [{ source: "/(.*)", headers: securityHeaders }];
+    },
+  }),
 };
 
 export default nextConfig;

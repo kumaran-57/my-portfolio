@@ -45,3 +45,6 @@ Thumbs.db
 Desktop.ini
 .idea/
 .vscode/
+
+# Local Next.js agent guidance
+/AGENTS.md

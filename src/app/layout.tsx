@@ -1,3 +1,4 @@
+import { publicPath } from "@/lib/site-path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.ownerName}`,
   },
   description: SITE_CONFIG.description,
-  icons: { icon: { url: "/icons/portfolio-favicon.png", type: "image/png", sizes: "64x64" } },
+  icons: { icon: { url: publicPath("/icons/portfolio-favicon.png"), type: "image/png", sizes: "64x64" } },
   openGraph: {
     type: "website",
     title: SITE_CONFIG.ownerName,

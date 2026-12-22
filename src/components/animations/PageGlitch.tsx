@@ -1,5 +1,6 @@
 "use client";
 
+import { appPathname } from "@/lib/site-path";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import { PRIMARY_NAV_ITEMS } from "@/data/navigation";
@@ -29,7 +30,7 @@ function clearFallback(root: HTMLElement) {
 }
 
 export function PageGlitch() {
-  const pathname = usePathname();
+  const pathname = appPathname(usePathname());
   const router = useRouter();
   const previous = useRef<string | null>(null);
   const position = useRef<number | undefined>(undefined);
@@ -48,7 +49,7 @@ export function PageGlitch() {
     }
 
     function onPop(event: PopStateEvent) {
-      const destination = window.location.pathname;
+      const destination = appPathname(window.location.pathname);
       if (destination === previous.current) return;
       const next = entryIndex() ?? event.state?.[entryKey];
       const direction = typeof next === "number" && next < (position.current ?? 0) ? "back" : "forward";
@@ -65,14 +66,15 @@ export function PageGlitch() {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
       if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
       const url = new URL(link.href);
-      const current = window.location.pathname;
-      const knownPage = PRIMARY_NAV_ITEMS.some(({ href }) => href === url.pathname) || url.pathname === "/interests" || url.pathname.startsWith("/projects/");
-      if (url.origin !== window.location.origin || url.pathname === current || !knownPage) return;
+      const current = appPathname(window.location.pathname);
+      const destination = appPathname(url.pathname);
+      const knownPage = PRIMARY_NAV_ITEMS.some(({ href }) => href === destination) || destination === "/interests" || destination.startsWith("/projects/");
+      if (url.origin !== window.location.origin || (process.env.NEXT_PUBLIC_BASE_PATH && !url.pathname.startsWith(process.env.NEXT_PUBLIC_BASE_PATH + "/")) || destination === current || !knownPage) return;
       event.preventDefault();
-      const direction = pageDirection(current, url.pathname);
+      const direction = pageDirection(current, destination);
       // Start visual feedback immediately and navigate without a snapshot or delay.
       startTransition(direction);
-      router.push(url.pathname + url.search + url.hash);
+      router.push(destination + url.search + url.hash);
     }
 
     const onHashChange = () => signalGlitch();

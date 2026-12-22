@@ -1,3 +1,4 @@
+import { publicPath } from "@/lib/site-path";
 import Image from "next/image";
 import { Code2 } from "lucide-react";
 
@@ -78,7 +79,7 @@ export function SkillIcon({ name, size = 24 }: { name: string; size?: number }) 
   return (
     <span className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
       {icons.get(name.toLowerCase())?.map((icon) => (
-        <Image key={icon} src={`/images/skills/${icon}.png`} alt="" width={size} height={size} unoptimized
+        <Image key={icon} src={publicPath(`/images/skills/${icon}.png`)} alt="" width={size} height={size} unoptimized
           className="rounded-md bg-[#eef3fa] object-contain p-0.5" />
       )) ?? <Code2 width={size} height={size} className="text-gold" />}
     </span>

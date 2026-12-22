@@ -1,5 +1,6 @@
 "use client";
 
+import { publicPath } from "@/lib/site-path";
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
 import { getPortfolioTheme, subscribeToTheme, togglePortfolioTheme } from "@/lib/theme";
@@ -27,7 +28,7 @@ export function ThemeToggle() {
         </svg>
       ) : (
         <span className="theme-bat" aria-hidden="true">
-          <Image src="/icons/theme-batman.png" alt="" width={36} height={36} unoptimized />
+          <Image src={publicPath("/icons/theme-batman.png")} alt="" width={36} height={36} unoptimized />
         </span>
       )}
     </button>
