@@ -1,13 +1,12 @@
 "use client";
 
-import { appPathname, publicPath } from "@/lib/site-path";
 import { usePathname, useRouter } from "next/navigation";
 import { signalGlitch } from "@/lib/glitch";
 import { useSyncExternalStore } from "react";
 import { defaultAppearance, getAppearance, subscribeAppearance, toggleAppearance } from "@/lib/appearance";
 
 export function AppearanceToggle() {
-  const pathname = appPathname(usePathname());
+  const pathname = usePathname();
   const router = useRouter();
   const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, defaultAppearance);
   const next = appearance === "matrix" ? "Neon" : "Matrix";
@@ -15,7 +14,7 @@ export function AppearanceToggle() {
     toggleAppearance();
     signalGlitch("page");
     if (pathname === "/") {
-      if (window.location.hash) window.history.replaceState(window.history.state, "", publicPath("/"));
+      if (window.location.hash) window.history.replaceState(window.history.state, "", "/");
       window.scrollTo({ top: 0, behavior: "instant" });
     } else router.push("/");
   }

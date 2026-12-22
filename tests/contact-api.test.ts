@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OPTIONS, POST } from "@/app/api/contact/route.server";
+import { POST } from "@/app/api/contact/route";
 import { sanitizeContactPayload } from "@/lib/contact";
 import { contactRateLimiter } from "@/lib/rate-limit";
 
@@ -116,24 +116,17 @@ describe("Contact API validation, sanitization, and rate limiting", () => {
     }
   });
 
-  it("allows requests from the configured GitHub Pages origin", async () => {
-    vi.stubEnv("CONTACT_ALLOWED_ORIGIN", "https://kumaran-57.github.io");
-    const origin = "https://kumaran-57.github.io";
+  it("allows submissions from the same origin", async () => {
     const request = buildRequest(valid);
-    request.headers.set("origin", origin);
-    const preflight = OPTIONS(request);
-    expect(preflight.status).toBe(204);
-    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    request.headers.set("origin", "http://localhost:3000");
     const res = await POST(request);
     expect(res.status).toBe(200);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(provider).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects cross-origin requests outside the configured Pages origin", async () => {
-    vi.stubEnv("CONTACT_ALLOWED_ORIGIN", "https://kumaran-57.github.io");
+  it("rejects cross-origin submissions", async () => {
     const request = buildRequest(valid);
     request.headers.set("origin", "https://unrelated.example");
-    expect(OPTIONS(request).status).toBe(403);
     expect((await POST(request)).status).toBe(403);
     expect(provider).not.toHaveBeenCalled();
   });

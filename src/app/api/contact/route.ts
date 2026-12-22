@@ -11,42 +11,17 @@ function getClientIdentifier(request: Request): string {
   return request.headers.get("x-real-ip")?.trim() || "unknown-client";
 }
 
-function allowedOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const configured = process.env.CONTACT_ALLOWED_ORIGIN?.trim();
-  return !origin || origin === new URL(request.url).origin || origin === configured;
-}
-
-function corsHeaders(request: Request): HeadersInit {
-  const origin = request.headers.get("origin");
-  return origin && allowedOrigin(request) ? {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-    Vary: "Origin",
-  } : {};
-}
-
-export function OPTIONS(request: Request) {
-  return new Response(null, {
-    status: allowedOrigin(request) ? 204 : 403,
-    headers: corsHeaders(request),
-  });
-}
-
 export async function POST(request: Request) {
-  const headers = corsHeaders(request);
-  const respond = (body: object, init: ResponseInit = {}) =>
-    NextResponse.json(body, { ...init, headers: { ...headers, ...init.headers } });
-  if (!allowedOrigin(request)) {
-    return respond({ ok: false, message: "Origin not allowed." }, { status: 403 });
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return NextResponse.json({ ok: false, message: "Origin not allowed." }, { status: 403 });
   }
 
   const clientId = getClientIdentifier(request);
   const rateLimit = contactRateLimiter.check(clientId);
 
   if (!rateLimit.allowed) {
-    return respond(
+    return NextResponse.json(
       {
         ok: false,
         message: `Rate limit exceeded. Please wait ${rateLimit.resetAfterSeconds}s before trying again.`,
@@ -64,7 +39,7 @@ export async function POST(request: Request) {
   try {
     rawBody = await request.json();
   } catch {
-    return respond(
+    return NextResponse.json(
       { ok: false, message: "Malformed JSON request body." },
       { status: 400 }
     );
@@ -79,7 +54,7 @@ export async function POST(request: Request) {
         errors[key] = issue.message;
       }
     }
-    return respond(
+    return NextResponse.json(
       {
         ok: false,
         message: "Please correct the highlighted fields.",
@@ -91,7 +66,7 @@ export async function POST(request: Request) {
 
   // Silent spam drop when honeypot field is filled
   if (parsed.data.website && parsed.data.website.trim().length > 0) {
-    return respond({
+    return NextResponse.json({
       ok: true,
       message: "Inquiry received.",
     });
@@ -105,7 +80,7 @@ export async function POST(request: Request) {
   const contactFromEmail = process.env.CONTACT_FROM_EMAIL?.trim() || "onboarding@resend.dev";
 
   if (!resendApiKey) {
-    return respond(
+    return NextResponse.json(
       { ok: false, message: "Contact form delivery is currently unavailable. Please try again later or connect with me on LinkedIn." },
       { status: 503 }
     );
@@ -132,7 +107,7 @@ export async function POST(request: Request) {
     const upstream = await sendEmail(contactToEmail, email, parsed.data.email);
 
     if (!upstream.ok) {
-      return respond(
+      return NextResponse.json(
         {
           ok: false,
           message: "Upstream mail delivery failed. Please retry shortly.",
@@ -141,7 +116,7 @@ export async function POST(request: Request) {
       );
     }
   } catch {
-    return respond(
+    return NextResponse.json(
       {
         ok: false,
         message: "Mail delivery service temporarily unreachable.",
@@ -160,7 +135,7 @@ export async function POST(request: Request) {
     console.warn("Contact confirmation could not be sent.");
   }
 
-  return respond(
+  return NextResponse.json(
     {
       ok: true,
       deliveredExternally: true,

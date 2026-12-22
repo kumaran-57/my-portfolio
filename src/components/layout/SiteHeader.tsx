@@ -1,6 +1,5 @@
 "use client";
 
-import { appPathname, publicPath } from "@/lib/site-path";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -14,7 +13,7 @@ import { useHomeNavigation } from "./useHomeNavigation";
 import { useHeaderVisibility } from "./useHeaderVisibility";
 
 export function SiteHeader() {
-  const pathname = appPathname(usePathname());
+  const pathname = usePathname();
   const isHome = pathname === "/";
   const header = useRef<HTMLElement>(null);
   const [intent, setIntent] = useState<{ from: string; sectionId: HomeSectionId } | null>(null);
@@ -29,7 +28,7 @@ export function SiteHeader() {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     if (isHome && href === "/") {
       event.preventDefault();
-      if (window.location.hash) window.history.pushState(null, "", publicPath("/"));
+      if (window.location.hash) window.history.pushState(null, "", "/");
       follow(sectionId);
       if (window.scrollY > 2) signalGlitch();
       window.scrollTo({ top: 0, behavior: "auto" });

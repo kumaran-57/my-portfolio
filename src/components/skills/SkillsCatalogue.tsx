@@ -1,4 +1,3 @@
-import { publicPath } from "@/lib/site-path";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -25,7 +24,7 @@ export function SkillsCatalogue() {
                       <>
                         <div className="flex items-center justify-between gap-2">
                           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#d2dce9] bg-[#edf2fa]">
-                            <Image src={publicPath(`/images/skills/${icon}.png`)} alt="" width={28} height={28} unoptimized />
+                            <Image src={`/images/skills/${icon}.png`} alt="" width={28} height={28} unoptimized />
                           </span>
                           <span className="rounded-full border border-border bg-graphite px-2.5 py-1 font-mono-label text-[0.625rem] font-medium uppercase tracking-wide text-muted">
                             {title}

@@ -28,13 +28,14 @@ export function ContactForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setStatusMessage(null);
     setStatusType(null);
     setFieldErrors({});
 
     try {
-      const response = await fetch(process.env.NEXT_PUBLIC_CONTACT_API_URL || "/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

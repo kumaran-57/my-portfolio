@@ -1,0 +1,15 @@
+# Local secrets and generated artifacts
+.env*
+.next/
+out/
+node_modules/
+.vercel/
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+coverage/
+test-results/
+playwright-report/

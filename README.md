@@ -9,25 +9,28 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Copy `.env.example` to `.env.local` and configure Resend to test contact delivery.
 
-Run `npm test` and `npm run build` to verify the project.
+## Deployment
 
-## GitHub Pages
+Import the GitHub repository in Vercel using the default Next.js preset. Keep the output directory and build command at their defaults.
 
-The deployment workflow builds and publishes the static site on every push to `main`. Enable **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository. The workflow derives the URL and repository base path automatically.
+Set these production environment variables in Vercel:
 
-Your project site will be available at https://kumaran-57.github.io/my-portfolio/.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | `https://muthukumaran.me` |
+| `RESEND_API_KEY` | Private sending key |
+| `CONTACT_TO_EMAIL` | Inbox for inquiries |
+| `CONTACT_FROM_EMAIL` | Address on a domain verified by Resend, for visitor confirmations |
 
-## Ping Me
+Connect `muthukumaran.me` in the Vercel project Domains settings and update the DNS records as instructed by Vercel.
 
-The contact API needs a server. GitHub Pages hosts the static portfolio, while the existing Next.js contact API can be deployed separately on a server-capable service such as Vercel without a custom domain.
+Ping Me submits to the same-origin `/api/contact` route. Resend credentials are kept server-side. The default testing sender supports the account owner's inbox; a verified sending domain enables confirmation emails to other recipients.
 
-1. Deploy the same repository with its default Next.js configuration.
-2. Set the server's `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_ALLOWED_ORIGIN` environment variables. For GitHub Pages, the allowed origin is `https://kumaran-57.github.io`.
-3. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, create `CONTACT_API_URL` with the full HTTPS URL of the server's `/api/contact` endpoint.
-4. Re-run the Pages workflow. The contact form will be enabled and submit to that endpoint.
+## Verification
 
-Until the endpoint is configured, Ping Me provides direct LinkedIn and GitHub links. Keep all private mail credentials in the server environment. Resend requires a verified sending domain for thank-you emails to addresses beyond the account owner.
-
-See `.env.example` for local configuration.
+```bash
+npm test
+npm run build
+```
